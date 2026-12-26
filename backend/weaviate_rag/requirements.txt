@@ -12,3 +12,6 @@ huggingface-hub>=2.1.1
 
 # NLP for query analysis
 spacy>=3.7.0,<4
+
+# Transitive package: floor at the release that fixes a known vulnerability (Dec 2026)
+certifi>=2026.10.18

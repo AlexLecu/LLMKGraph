@@ -4,7 +4,7 @@
 #   WEAVIATE_HTTP_PORT=8081 WEAVIATE_GRPC_PORT=50052 docker compose -f docker-compose-weaviate.yml up -d
 services:
   weaviate:
-    image: cr.weaviate.io/semitechnologies/weaviate:1.28.2
+    image: cr.weaviate.io/semitechnologies/weaviate:1.33.2
     container_name: amd-weaviate
     command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
     ports:
