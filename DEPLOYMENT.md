@@ -24,7 +24,7 @@ browser ──HTTPS──▶ university reverse proxy (TLS) ──HTTP──▶ 
 | `llmkgraph-web` | [`deploy/server/web.Dockerfile`](deploy/server/web.Dockerfile) | Built Vue UI + nginx routing `/api/chat` and `/api/*` |
 | `llmkgraph-api` | [`backend/Dockerfile`](backend/Dockerfile) | Flask API: graph search, SPARQL proxy, `/api/evaluation`, extraction, edits |
 | `llmkgraph-chatbot` | [`deploy/chatbot/Dockerfile`](deploy/chatbot/Dockerfile) | Weaviate (BM25) with the graph baked in at build time + the streaming chat API |
-| `llmkgraph-graphdb` | `ontotext/graphdb:10.8.0` | The six AMD repositories (named volume `graphdb-data`) |
+| `llmkgraph-graphdb` | `ontotext/graphdb:10.8.14` | The six AMD repositories (named volume `graphdb-data`) |
 
 Only `llmkgraph-web` is published, and only on `127.0.0.1`; GraphDB's Workbench
 is on `127.0.0.1:7201` for administration through an SSH tunnel. The project does
