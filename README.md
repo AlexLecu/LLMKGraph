@@ -245,7 +245,7 @@ Result files in the repo cover Gemma 3 (1B, 4B, 12B), Llama 3.2-3B, Llama 3.1-8B
 | 🐍 Backend | Python, Flask, Gunicorn, SPARQLWrapper, rdflib, owlready2 + HermiT, spaCy |
 | 💬 Chat / UI apps | Streaming chat API (FastAPI) and Chainlit for the Graph-RAG chatbot, Streamlit (local graph comparison) |
 | 🖥️ Frontend | Vue 3, TypeScript, Vite, vis-network |
-| 🗄️ Databases | GraphDB 10.8 (RDF / SPARQL), Weaviate 1.28 (text2vec-transformers) |
+| 🗄️ Databases | GraphDB 10.8 (RDF / SPARQL), Weaviate 1.33 (text2vec-transformers) |
 | 🤖 LLMs | Extraction: fine-tuned GPT-3.5 Turbo and Mistral Nemo, GPT-4o-mini, DeepSeek · Chat: Ollama (Llama 3.2, DeepSeek-R1, Gemma 3) or any OpenAI-compatible API (the public instance uses gpt-oss-120b on Groq) |
 | 📏 Evaluation | RAGAS, Giskard, Jupyter |
 
