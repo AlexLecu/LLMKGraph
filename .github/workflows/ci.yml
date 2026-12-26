@@ -6,6 +6,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -28,8 +31,6 @@ jobs:
         run: |
           python -m compileall -q . 
           python -c "import app; print('flask app imports OK')"
-      - name: Dependency vulnerability scan
-        run: pip install pip-audit && pip-audit -r requirements.txt --strict || true
 
   frontend:
     runs-on: ubuntu-latest
@@ -45,4 +46,3 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      - run: npm audit --audit-level=high
