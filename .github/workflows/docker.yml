@@ -1,0 +1,57 @@
+# Builds and starts the whole stack with the same compose file as the server, and loads
+# the graphs. The LLM is not called (the key is a dummy).
+name: Docker
+
+on:
+  pull_request:
+    paths: &paths
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/**"
+      - "data/Extracted_Relations/**"
+      - ".github/workflows/docker.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  schedule:
+    # Weekly: base images and unpinned packages change without a commit here
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deploy/server
+    env:
+      GROQ_API_KEY: dummy
+      PUBLIC_URL: http://127.0.0.1:3002
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the images
+        run: docker compose build --pull
+      - name: Start the stack
+        run: docker compose up -d
+      - name: Load the knowledge graphs
+        run: |
+          curl -fsS --retry 60 --retry-delay 2 --retry-all-errors http://127.0.0.1:7201/rest/repositories > /dev/null
+          docker compose run --rm load
+      - name: Ask for the pages, a search, the comparison and the chatbot
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3002/api/health
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3002/api/chat/health
+          curl -fsS http://127.0.0.1:3002/ | grep -q '<div id="app"'
+          curl -fsS 'http://127.0.0.1:3002/api/search?q=smoking&repo_id=amd_abstracts' | grep -q age_related_macular_degeneration
+          curl -fsS http://127.0.0.1:3002/api/evaluation | grep -q common_to_all
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --tail 80

@@ -1,0 +1,49 @@
+# Known vulnerabilities in the installed packages.
+# On a pull request this only warns: a new advisory for one package must not block
+# the PR that fixes another. The weekly run fails, so GitHub sends an email.
+name: Security
+
+on:
+  pull_request:
+    paths:
+      - "frontend/package-lock.json"
+      - "backend/requirements.txt"
+      - "backend/weaviate_rag/requirements.txt"
+      - ".github/known-vulnerabilities.txt"
+      - ".github/workflows/security.yml"
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: npm audit
+        working-directory: frontend
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: npm audit --package-lock-only --audit-level=high
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install pip-audit
+      - name: pip-audit
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: |
+          ignore=$(sed -E 's/#.*//; /^[[:space:]]*$/d; s/^/--ignore-vuln /' .github/known-vulnerabilities.txt)
+          status=0
+          pip-audit --timeout 60 -r backend/requirements.txt $ignore || status=1
+          pip-audit --timeout 60 -r backend/weaviate_rag/requirements.txt $ignore || status=1
+          exit $status
